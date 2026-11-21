@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tharun Balaji | Full-Stack Developer &amp; AI Enthusiast</title>
+    <meta name="description" content="Portfolio of Tharun Balaji, a Computer Science undergraduate building AI, robotics and smart-agriculture software. Based in Erode, Tamil Nadu." />
+    <meta name="theme-color" content="#070c0a" />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.classList.add(theme);
+          document.documentElement.style.colorScheme = theme;
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f4f6f5' : '#070c0a');
+        } catch (e) {}
+      })();
+    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tharun Balaji | Full-Stack Developer &amp; AI Enthusiast" />
+    <meta property="og:description" content="End-to-end software across AI, robotics and smart agriculture." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Figtree:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tharun Balaji","address":{"@type":"PostalAddress","addressLocality":"Erode","addressRegion":"Tamil Nadu","addressCountry":"IN"},"sameAs":["https://www.linkedin.com/in/tharun-balaji-26a462336/","https://leetcode.com/u/tharun_balaji_1305/"]}</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
