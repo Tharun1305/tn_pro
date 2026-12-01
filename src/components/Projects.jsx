@@ -444,7 +444,7 @@ function ProjectsComponent() {
         >
           <div
             ref={modalRef}
-            className="glass-panel-elevated relative max-h-[90vh] max-h-[90dvh] w-full max-w-2xl overflow-hidden rounded-2xl sm:rounded-3xl animate-scale-in min-w-0"
+            className="glass-panel-elevated relative flex flex-col max-h-[90vh] max-h-[90dvh] sm:max-h-[92dvh] w-full max-w-2xl overflow-hidden rounded-2xl sm:rounded-3xl animate-scale-in min-w-0"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Cursor-reactive sliding liquid light sweep */}
@@ -454,37 +454,38 @@ function ProjectsComponent() {
               className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
             />
 
-            {/* Hidden-scrollbar inner scroll area so rounded frame stays clean */}
+            {/* Fixed Top Header */}
+            <div
+              key={`${selectedProject.title}-header`}
+              data-slide-depth="5"
+              className="relative z-20 shrink-0 flex items-start justify-between gap-3 border-b border-white/10 px-4 pt-4 pb-3 sm:px-7 sm:pt-5 sm:pb-3.5 transition-transform duration-200 ease-out will-change-transform"
+            >
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
+                  <Sparkles size={11} />
+                  {selectedProject.tag}
+                </span>
+                <h3 id="modal-project-title" className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-white break-words">
+                  {selectedProject.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close project details dialog"
+                className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-bone/80 transition hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Scrollable Body (Hidden scrollbar, clean padding, never clips footer) */}
             <div
               key={selectedProject.title}
-              className="relative z-20 max-h-[90vh] max-h-[90dvh] overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain p-4 sm:p-7"
+              className="relative z-20 flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain px-4 py-3.5 sm:px-7 sm:py-4"
             >
-              {/* Modal Header */}
-              <div
-                data-slide-depth="5"
-                className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5 transition-transform duration-200 ease-out will-change-transform"
-              >
-                <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
-                    <Sparkles size={11} />
-                    {selectedProject.tag}
-                  </span>
-                  <h3 id="modal-project-title" className="mt-1 font-display text-xl sm:text-2xl font-bold text-white break-words">
-                    {selectedProject.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  aria-label="Close project details dialog"
-                  className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-bone/80 transition hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
               {/* Modal Body with Sequential Slide-In + Cursor-Reactive Parallax Layers */}
-              <div className="mt-4 space-y-4 sm:space-y-5">
+              <div className="space-y-3.5">
                 <motion.div
                   initial={reducedMotion ? false : { opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -513,7 +514,7 @@ function ProjectsComponent() {
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
                       Key Capabilities &amp; Architecture
                     </h4>
-                    <ul className="mt-2.5 grid gap-2 sm:gap-2.5 sm:grid-cols-2">
+                    <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                       {selectedProject.features.map((f) => (
                         <li
                           key={f}
@@ -539,7 +540,7 @@ function ProjectsComponent() {
                     className="transition-transform duration-200 ease-out will-change-transform"
                   >
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Technologies</h4>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-1.5 flex flex-wrap gap-2">
                       {selectedProject.tech.map((t) => (
                         <span
                           key={t}
@@ -566,42 +567,42 @@ function ProjectsComponent() {
                   </div>
                 </motion.div>
               </div>
+            </div>
 
-              {/* Modal Footer */}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {selectedProject.github && (
-                    <a
-                      href={selectedProject.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
-                    >
-                      <Github size={14} />
-                      <span>Source Code</span>
-                    </a>
-                  )}
-                  {selectedProject.demo && (
-                    <a
-                      href={selectedProject.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
-                    >
-                      <ExternalLink size={14} />
-                      <span>Live Demo</span>
-                    </a>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold ml-auto"
-                >
-                  Close
-                </button>
+            {/* Anchored Modal Footer (Never clipped or pressed against rounded corner) */}
+            <div className="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5 sm:px-7 sm:py-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedProject.github && (
+                  <a
+                    href={selectedProject.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                  >
+                    <Github size={14} />
+                    <span>Source Code</span>
+                  </a>
+                )}
+                {selectedProject.demo && (
+                  <a
+                    href={selectedProject.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                  >
+                    <ExternalLink size={14} />
+                    <span>Live Demo</span>
+                  </a>
+                )}
               </div>
+
+              <button
+                type="button"
+                onClick={closeModal}
+                className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold ml-auto"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>,
