@@ -333,76 +333,82 @@ function ProjectsComponent() {
     };
   }, [selectedProject]);
 
-  // Cursor-reactive sliding parallax & specular shimmer inside project modal
+  // Match the outer GlassCard 3D tilt & white specular glare when cursor moves on the modal
   useEffect(() => {
     const modal = modalRef.current;
     const glare = modalGlareRef.current;
     if (!selectedProject || !modal || reducedMotion) return;
     if (window.matchMedia("(hover: none)").matches) return;
 
+    const MAX_TILT = 2.5; // Gentle weighted tilt appropriate for a large modal card
     let rafId = null;
-    let nx = 0;
-    let ny = 0;
-    let px = 50;
-    let py = 50;
+    let isHovered = false;
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let glareX = 50;
+    let glareY = 50;
 
-    const layers = Array.from(modal.querySelectorAll("[data-slide-depth]"));
-
-    const updatePositions = () => {
+    const applyTransform = () => {
       rafId = null;
-      layers.forEach((el) => {
-        const depth = Number(el.dataset.slideDepth) || 8;
-        const tx = (nx * depth).toFixed(2);
-        const ty = (ny * (depth * 0.55)).toFixed(2);
-        if (el.dataset.slideTilt === "true") {
-          const rx = (-ny * 3.5).toFixed(2);
-          const ry = (nx * 3.5).toFixed(2);
-          el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
-        } else {
-          el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-        }
-      });
+      if (!isHovered || !modal) return;
+      modal.style.transform = `perspective(1200px) rotateX(${targetRotX.toFixed(2)}deg) rotateY(${targetRotY.toFixed(2)}deg) translateZ(8px) scale3d(1.005, 1.005, 1.005)`;
 
       if (glare) {
-        glare.style.opacity = "1";
-        glare.style.background = `radial-gradient(circle 360px at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(240, 166, 58, 0.14), rgba(52, 211, 153, 0.08) 45%, transparent 72%)`;
+        glare.style.opacity = "0.16";
+        glare.style.background = `radial-gradient(circle 340px at ${glareX.toFixed(1)}% ${glareY.toFixed(1)}%, rgba(255, 255, 255, 0.7), transparent 70%)`;
       }
     };
 
     const onPointerMove = (e) => {
       if (e.pointerType === "touch") return;
-      const rect = modal.getBoundingClientRect();
-      const relX = e.clientX - rect.left;
-      const relY = e.clientY - rect.top;
-      nx = Math.max(-1, Math.min(1, (relX - rect.width / 2) / (rect.width / 2)));
-      ny = Math.max(-1, Math.min(1, (relY - rect.height / 2) / (rect.height / 2)));
-      px = (relX / rect.width) * 100;
-      py = (relY / rect.height) * 100;
-
-      if (!rafId) {
-        rafId = requestAnimationFrame(updatePositions);
+      if (!isHovered) {
+        isHovered = true;
+        modal.style.transition = "transform 0.12s ease-out";
+        if (glare) glare.style.transition = "opacity 0.25s ease-out";
       }
+      const rect = modal.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      targetRotX = ((y - centerY) / centerY) * -MAX_TILT;
+      targetRotY = ((x - centerX) / centerX) * MAX_TILT;
+      glareX = (x / rect.width) * 100;
+      glareY = (y / rect.height) * 100;
+
+      if (!rafId) rafId = requestAnimationFrame(applyTransform);
+    };
+
+    const onPointerEnter = (e) => {
+      if (e.pointerType === "touch") return;
+      isHovered = true;
+      modal.style.transition = "transform 0.12s ease-out";
+      if (glare) glare.style.transition = "opacity 0.25s ease-out";
     };
 
     const onPointerLeave = () => {
+      isHovered = false;
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      layers.forEach((el) => {
-        el.style.transform = "translate3d(0px, 0px, 0px)";
-      });
+      modal.style.transition = "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)";
+      modal.style.transform = "perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale3d(1, 1, 1)";
       if (glare) {
+        glare.style.transition = "opacity 0.4s ease-out";
         glare.style.opacity = "0";
       }
     };
 
     modal.addEventListener("pointermove", onPointerMove, { passive: true });
+    modal.addEventListener("pointerenter", onPointerEnter, { passive: true });
     modal.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       modal.removeEventListener("pointermove", onPointerMove);
+      modal.removeEventListener("pointerenter", onPointerEnter);
       modal.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [selectedProject, reducedMotion]);
@@ -557,24 +563,27 @@ function ProjectsComponent() {
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] backdrop-blur-xl bg-black/80 animate-fade"
           onClick={closeModal}
         >
-          <div
-            ref={modalRef}
-            className="glass-panel-elevated relative flex flex-col max-h-[90vh] max-h-[90dvh] sm:max-h-[92dvh] w-full max-w-2xl overflow-hidden rounded-2xl sm:rounded-3xl animate-scale-in min-w-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Cursor-reactive sliding liquid light sweep */}
+          <div className="animate-scale-in w-full max-w-2xl min-w-0">
+            <div
+              ref={modalRef}
+              className="glass-panel-elevated relative flex flex-col max-h-[90vh] max-h-[90dvh] sm:max-h-[92dvh] w-full overflow-hidden rounded-2xl sm:rounded-3xl transform-style-3d will-change-transform min-w-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+            {/* Outer-style specular glare overlay matching GlassCard */}
             <div
               ref={modalGlareRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
+              className="pointer-events-none absolute inset-0 z-30 rounded-2xl sm:rounded-3xl opacity-0 mix-blend-overlay will-change-transform overflow-hidden"
+            />
+
+            {/* Subtle top edge specular reflection line */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent"
+              aria-hidden="true"
             />
 
             {/* Fixed Top Header */}
-            <div
-              key={`${selectedProject.title}-header`}
-              data-slide-depth="5"
-              className="relative z-20 shrink-0 flex items-start justify-between gap-3 border-b border-white/10 px-4 pt-4 pb-3 sm:px-7 sm:pt-5 sm:pb-3.5 transition-transform duration-200 ease-out will-change-transform"
-            >
+            <div className="relative z-20 shrink-0 flex items-start justify-between gap-3 border-b border-white/10 px-4 pt-4 pb-3 sm:px-7 sm:pt-5 sm:pb-3.5">
               <div className="min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
                   <Sparkles size={11} />
@@ -594,93 +603,50 @@ function ProjectsComponent() {
               </button>
             </div>
 
-            {/* Scrollable Body (Hidden scrollbar, clean padding, never clips footer) */}
-            <div
-              key={selectedProject.title}
-              className="relative z-20 flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain px-4 py-3.5 sm:px-7 sm:py-4"
-            >
-              {/* Modal Body with Sequential Slide-In + Cursor-Reactive Parallax Layers */}
+            {/* Scrollable Body (Stable static typography matching outer GlassCard clarity) */}
+            <div className="relative z-20 flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain px-4 py-3.5 sm:px-7 sm:py-4">
               <div className="space-y-3.5">
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.32, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div
-                    data-slide-depth="7"
-                    className="transition-transform duration-200 ease-out will-change-transform"
-                  >
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Overview</h4>
-                    <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-bone/85">
-                      {selectedProject.description}
-                    </p>
-                  </div>
-                </motion.div>
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Overview</h4>
+                  <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-bone/85">
+                    {selectedProject.description}
+                  </p>
+                </div>
 
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.34, delay: 0.09, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div
-                    data-slide-depth="10"
-                    className="transition-transform duration-200 ease-out will-change-transform"
-                  >
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
-                      Key Capabilities &amp; Architecture
-                    </h4>
-                    <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-                      {selectedProject.features.map((f) => (
-                        <li
-                          key={f}
-                          className="group/feat flex items-start gap-2.5 text-xs sm:text-sm text-bone/85 leading-snug transition-transform duration-200 hover:translate-x-1.5"
-                        >
-                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5 transition-transform duration-200 group-hover/feat:scale-110">
-                            <Check size={12} strokeWidth={3} />
-                          </span>
-                          <span className="break-words">{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.36, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div
-                    data-slide-depth="8"
-                    className="transition-transform duration-200 ease-out will-change-transform"
-                  >
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Technologies</h4>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {selectedProject.tech.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-lg border border-white/10 bg-white/5 px-2.5 sm:px-3 py-1 font-mono text-xs text-sage-bright transition-all duration-150 hover:-translate-y-0.5 hover:scale-105 hover:border-emerald-400/50"
-                        >
-                          {t}
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
+                    Key Capabilities &amp; Architecture
+                  </h4>
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {selectedProject.features.map((f) => (
+                      <li
+                        key={f}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-bone/85 leading-snug"
+                      >
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5">
+                          <Check size={12} strokeWidth={3} />
                         </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
+                        <span className="break-words">{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-                <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.38, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div
-                    data-slide-depth="14"
-                    data-slide-tilt="true"
-                    className="transition-transform duration-200 ease-out will-change-transform"
-                  >
-                    <ProjectPreviewHUD project={selectedProject} />
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Technologies</h4>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {selectedProject.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-lg border border-white/10 bg-white/5 px-2.5 sm:px-3 py-1 font-mono text-xs text-sage-bright transition-colors duration-150 hover:border-emerald-400/50"
+                      >
+                        {t}
+                      </span>
+                    ))}
                   </div>
-                </motion.div>
+                </div>
+
+                <ProjectPreviewHUD project={selectedProject} />
               </div>
             </div>
 
@@ -718,6 +684,7 @@ function ProjectsComponent() {
               >
                 Close
               </button>
+            </div>
             </div>
           </div>
         </div>,
