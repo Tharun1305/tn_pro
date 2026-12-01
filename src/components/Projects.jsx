@@ -130,6 +130,125 @@ const getProjectIcon = (title = "") => {
   return Cpu;
 };
 
+// Interactive "More Info ->" pill button: neutral glass at rest, Hero amber liquid-glass when cursor is near/hovering
+const MoreInfoButton = memo(function MoreInfoButton({ project, onOpen, reducedMotion }) {
+  const btnRef = useRef(null);
+  const labelRef = useRef(null);
+  const glowRef = useRef(null);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    const btn = btnRef.current;
+    const label = labelRef.current;
+    const glow = glowRef.current;
+    if (!btn || reducedMotion) return;
+    if (window.matchMedia("(hover: none)").matches) return;
+
+    const PROXIMITY_RADIUS = 28;
+    let nx = 0;
+    let ny = 0;
+    let px = 50;
+    let py = 50;
+    let active = false;
+
+    const applySlide = () => {
+      rafRef.current = null;
+      if (!active) {
+        btn.classList.remove("is-near");
+        btn.style.transform = "translate3d(0px, 0px, 0)";
+        if (label) label.style.transform = "translate3d(0px, 0px, 0)";
+        if (glow) glow.style.opacity = "0";
+        return;
+      }
+
+      btn.classList.add("is-near");
+      btn.style.transform = `translate3d(${(nx * 5).toFixed(2)}px, ${(ny * 3).toFixed(2)}px, 0)`;
+      if (label) {
+        label.style.transform = `translate3d(${(nx * 4).toFixed(2)}px, ${(ny * 1.5).toFixed(2)}px, 0)`;
+      }
+      if (glow) {
+        glow.style.opacity = "1";
+        glow.style.background = `radial-gradient(circle 64px at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(255, 255, 255, 0.42), transparent 72%)`;
+      }
+    };
+
+    const onPointerMove = (e) => {
+      if (e.pointerType === "touch") return;
+      const rect = btn.getBoundingClientRect();
+      // Compute distance from button bounding box so button activates smoothly just as cursor nears it
+      const dx = Math.max(rect.left - e.clientX, 0, e.clientX - rect.right);
+      const dy = Math.max(rect.top - e.clientY, 0, e.clientY - rect.bottom);
+      const distance = Math.hypot(dx, dy);
+
+      if (distance <= PROXIMITY_RADIUS) {
+        active = true;
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        nx = Math.max(-1, Math.min(1, (relX - rect.width / 2) / (rect.width / 2)));
+        ny = Math.max(-1, Math.min(1, (relY - rect.height / 2) / (rect.height / 2)));
+        px = Math.max(0, Math.min(100, (relX / rect.width) * 100));
+        py = Math.max(0, Math.min(100, (relY / rect.height) * 100));
+        if (!rafRef.current) rafRef.current = requestAnimationFrame(applySlide);
+      } else if (active) {
+        active = false;
+        if (!rafRef.current) rafRef.current = requestAnimationFrame(applySlide);
+      }
+    };
+
+    const onWindowLeave = () => {
+      if (!active) return;
+      active = false;
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      applySlide();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("mouseleave", onWindowLeave, { passive: true });
+
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("mouseleave", onWindowLeave);
+    };
+  }, [reducedMotion]);
+
+  return (
+    <button
+      ref={btnRef}
+      type="button"
+      onClick={(e) => onOpen(project, e)}
+      aria-label={`More info about ${project.title}`}
+      className="more-info-btn group/btn relative inline-flex items-center justify-center overflow-hidden rounded-full px-4 py-2.5 text-xs font-semibold transition-[transform,background,border-color,color,box-shadow] duration-200 ease-out active:scale-95 min-h-[45px] will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+    >
+      {/* Subtle specular white highlight following cursor when near/hovered */}
+      <span
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
+      />
+      {/* Diagonal glass sheen sweep when near, hovered, or tapped */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-full group-[.is-near]/btn:translate-x-full group-active/btn:translate-x-full"
+      />
+      {/* Sliding label + arrow */}
+      <span
+        ref={labelRef}
+        className="relative z-10 inline-flex items-center gap-1.5 transition-transform duration-200 ease-out will-change-transform"
+      >
+        <span>More Info</span>
+        <ArrowRight
+          size={14}
+          className="transition-transform duration-200 ease-out group-hover/btn:translate-x-1 group-[.is-near]/btn:translate-x-1"
+        />
+      </span>
+    </button>
+  );
+});
+
 function ProjectsComponent() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [projectFilter, setProjectFilter] = useState("all");
@@ -416,15 +535,11 @@ function ProjectsComponent() {
                       {project.features.length} key features
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={(e) => openModal(project, e)}
-                      aria-label={`More info about ${project.title}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-marigold/35 bg-marigold/10 px-4 py-2.5 text-xs font-semibold text-marigold transition-all duration-150 hover:bg-marigold/20 hover:border-marigold/60 active:scale-95 min-h-[45px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
-                    >
-                      <span>More Info</span>
-                      <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </button>
+                    <MoreInfoButton
+                      project={project}
+                      onOpen={openModal}
+                      reducedMotion={reducedMotion}
+                    />
                   </div>
                 </GlassCard>
               </motion.div>
