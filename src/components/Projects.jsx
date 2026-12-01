@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from "react";
 import { createPortal } from "react-dom";
-import { Check, ExternalLink, Github, Sparkles, ArrowUpRight, X } from "lucide-react";
+import { Check, ExternalLink, Github, Sparkles, ArrowRight, X, Sprout, Bot, HeartPulse, Recycle, Cpu } from "lucide-react";
 import { motion } from "framer-motion";
 import Section from "./Section";
 import GlassCard from "./GlassCard";
@@ -13,12 +13,12 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
   if (project.title.includes("ThinAI360")) {
     return (
       <div className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#0c1a14]/95 to-[#07100c]/95 p-4 font-mono text-xs shadow-inner backdrop-blur-md transition-colors duration-200">
-        <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2 text-xs text-bone/60">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-bone/60">
           <span className="flex items-center gap-1.5 text-emerald-400">
-            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="size-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
             AI Agriculture Core
           </span>
-          <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
         </div>
         <div className="grid grid-cols-2 gap-2 text-bone/80">
           <div className="rounded-xl border border-white/5 bg-white/[0.03] p-2.5">
@@ -30,9 +30,9 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
             <div className="mt-1 text-sm font-bold text-amber-300">Millets &amp; Pulses</div>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
           <span>Decision Confidence</span>
-          <span className="font-bold">96.8%</span>
+          <span className="shrink-0 font-bold">96.8%</span>
         </div>
       </div>
     );
@@ -41,12 +41,12 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
   if (project.title.includes("Rover")) {
     return (
       <div className="relative overflow-hidden rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#1c140a]/95 to-[#0f0b06]/95 p-4 font-mono text-xs shadow-inner backdrop-blur-md transition-colors duration-200">
-        <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2 text-xs text-bone/60">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-bone/60">
           <span className="flex items-center gap-1.5 text-amber-400">
-            <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="size-2 shrink-0 rounded-full bg-amber-400 animate-pulse" />
             ROS 2 Navigation Stack
           </span>
-          <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
         </div>
         <div className="grid grid-cols-2 gap-2 text-bone/80">
           <div className="rounded-xl border border-white/5 bg-white/[0.03] p-2.5">
@@ -58,23 +58,23 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
             <div className="mt-1 text-xs xs:text-sm font-bold text-cyan-300 truncate">LiDAR + GPS + IMU</div>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
           <span>Obstacle Clearance</span>
-          <span className="font-bold">1.4m Safe Margin</span>
+          <span className="shrink-0 font-bold">1.4m Safe Margin</span>
         </div>
       </div>
     );
   }
 
-  if (project.title.includes("Biosphere")) {
+  if (project.title.includes("BioSense")) {
     return (
       <div className="relative overflow-hidden rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-[#0c181c]/95 to-[#070e10]/95 p-4 font-mono text-xs shadow-inner backdrop-blur-md transition-colors duration-200">
-        <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2 text-xs text-bone/60">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-bone/60">
           <span className="flex items-center gap-1.5 text-cyan-400">
-            <span className="size-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="size-2 shrink-0 rounded-full bg-cyan-400 animate-pulse" />
             IoT Livestock Telemetry
           </span>
-          <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
         </div>
         <div className="grid grid-cols-2 gap-2 text-bone/80">
           <div className="rounded-xl border border-white/5 bg-white/[0.03] p-2.5">
@@ -86,9 +86,9 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
             <div className="mt-1 text-sm font-bold text-cyan-300">Within Perimeter</div>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-cyan-500/10 px-3 py-2 text-xs text-cyan-300">
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-cyan-500/10 px-3 py-2 text-xs text-cyan-300">
           <span>Behavioral Anomaly Index</span>
-          <span className="font-bold">0.02 (Nominal)</span>
+          <span className="shrink-0 font-bold">0.02 (Nominal)</span>
         </div>
       </div>
     );
@@ -96,12 +96,12 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#0e1713]/95 to-[#080d0a]/95 p-4 font-mono text-xs shadow-inner backdrop-blur-md transition-colors duration-200">
-      <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2 text-xs text-bone/60">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-bone/60">
         <span className="flex items-center gap-1.5 text-emerald-400">
-          <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="size-2 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
           Smart Waste Fleet Engine
         </span>
-        <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-bone/60">System Preview</span>
       </div>
       <div className="grid grid-cols-2 gap-2 text-bone/80">
         <div className="rounded-xl border border-white/5 bg-white/[0.03] p-2.5">
@@ -113,13 +113,22 @@ const ProjectPreviewHUD = memo(function ProjectPreviewHUD({ project }) {
           <div className="mt-1 text-sm font-bold text-emerald-300">-28% Distance</div>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
         <span>Eco-Reward Credits</span>
-        <span className="font-bold">+1,420 Points</span>
+        <span className="shrink-0 font-bold">+1,420 Points</span>
       </div>
     </div>
   );
 });
+
+// Helper mapping each project domain to a distinct icon
+const getProjectIcon = (title = "") => {
+  if (title.includes("ThinAI360")) return Sprout;
+  if (title.includes("Rover")) return Bot;
+  if (title.includes("BioSense")) return HeartPulse;
+  if (title.includes("Zero Waste")) return Recycle;
+  return Cpu;
+};
 
 function ProjectsComponent() {
   const [selectedProject, setSelectedProject] = useState(null);
@@ -248,27 +257,30 @@ function ProjectsComponent() {
         })}
       </motion.div>
 
-      {/* Shimmer Skeleton or Rendered Project Cards */}
-      <div className="space-y-8">
+      {/* Shimmer Skeleton or Compact Project Cards Grid (Matches Skills Grid Layout) */}
+      <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 w-full">
         {isRefreshing ? (
           <>
             <ProjectCardSkeleton />
             <ProjectCardSkeleton />
+            <ProjectCardSkeleton />
           </>
         ) : filteredProjects.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-12 text-center">
+          <div className="glass-panel col-span-full rounded-3xl p-10 sm:p-12 text-center">
             <p className="text-sm font-semibold text-bone">No matching projects found in this domain.</p>
             <button
               type="button"
               onClick={() => handleFilter("all")}
-              className="glass-btn-secondary mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
+              className="glass-btn-secondary mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold min-h-[44px]"
             >
               Reset Filters
             </button>
           </div>
         ) : (
           filteredProjects.map((project, idx) => {
-            const glowColor = idx % 2 === 0 ? "amber" : "emerald";
+            const glowThemes = ["emerald", "amber", "cyan", "emerald"];
+            const glowColor = glowThemes[idx % glowThemes.length];
+            const ProjectIcon = getProjectIcon(project.title);
 
             return (
               <motion.div
@@ -277,109 +289,67 @@ function ProjectsComponent() {
                 whileInView="visible"
                 viewport={viewport}
                 variants={cardVariants}
-                custom={{ delay: getStaggerDelay(idx, 1) }}
+                custom={{ delay: getStaggerDelay(idx, 3) }}
                 className="w-full"
               >
                 <GlassCard
                   tilt={true}
                   glowColor={glowColor}
                   maxTilt={5}
-                  className="p-4 sm:p-7 lg:p-10 transition-all duration-300 transform-style-3d group cursor-default min-w-0"
+                  className="group p-4 sm:p-6 md:p-7 transition-all duration-300 transform-style-3d cursor-default min-w-0 h-full flex flex-col justify-between"
                 >
-                  <div className="grid gap-6 lg:grid-cols-12 lg:gap-12 items-center w-full min-w-0">
-                    {/* Left Column (Spans 7 cols): Narrative & Features */}
-                    <div className="w-full min-w-0 lg:col-span-7 flex flex-col justify-between">
-                      <div>
-                        {/* Tag badge */}
-                        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/20">
-                          <Sparkles size={11} />
-                          {project.tag}
+                  <div>
+                    {/* Compact Card Header matching Skills cards */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="relative grid size-12 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/[0.06] text-marigold shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] backdrop-blur-md transition duration-300 group-hover:scale-105 group-hover:border-marigold/60 group-hover:text-marigold-bright">
+                          <ProjectIcon size={22} className="transition-transform duration-200 group-hover:rotate-6" />
                         </div>
-
-                        {/* Title */}
-                        <h3 className="mt-3.5 font-display text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white transition-colors duration-200 group-hover:text-amber-100 break-words">
-                          {project.title}
-                        </h3>
-
-                        {/* Description */}
-                        <p className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg leading-relaxed text-bone/80">
-                          {project.description}
-                        </p>
-
-                        {/* Features checklist */}
-                        <div className="mt-5 sm:mt-6">
-                          <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
-                            Key Capabilities &amp; Architecture
-                          </h4>
-                          <ul className="mt-3 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
-                            {project.features.map((feature) => (
-                              <li
-                                key={feature}
-                                className="flex items-start gap-2.5 text-sm sm:text-base text-bone/85 transition hover:text-white leading-snug"
-                              >
-                                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5 transition group-hover:scale-105">
-                                  <Check size={12} strokeWidth={3} />
-                                </span>
-                                <span className="break-words">{feature}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-
-                      {/* Tech stack & CTAs */}
-                      <div className="mt-6 sm:mt-8 border-t border-white/10 pt-5 sm:pt-6">
-                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          <span className="text-xs font-semibold text-bone/50 mr-1 sm:mr-2">Tech:</span>
-                          {project.tech.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs font-medium text-sage-bright backdrop-blur-md transition-all duration-150 hover:scale-105 hover:border-emerald-400/50 hover:text-white"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-4">
-                          {project.github && (
-                            <a
-                              href={project.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 sm:px-5 py-2.5 text-xs font-semibold transition-transform duration-150 active:scale-95"
-                            >
-                              <Github size={14} />
-                              <span>Source Code</span>
-                            </a>
-                          )}
-                          {project.demo && (
-                            <a
-                              href={project.demo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 sm:px-5 py-2.5 text-xs font-semibold transition-transform duration-150 active:scale-95"
-                            >
-                              <ExternalLink size={14} />
-                              <span>Live Demo</span>
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => openModal(project, e)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-marigold hover:underline underline-offset-4 py-2 min-h-[44px] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold rounded-md px-1"
-                          >
-                            <span>Inspect Architecture</span>
-                            <ArrowUpRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </button>
+                        <div className="min-w-0">
+                          <h3 className="font-display text-lg font-bold text-bone transition-colors group-hover:text-white leading-snug break-words">
+                            {project.title}
+                          </h3>
+                          <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-400">
+                            <Sparkles size={10} className="shrink-0" />
+                            <span className="truncate">{project.tag}</span>
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Right Column (Spans 5 cols): Interactive Telemetry Preview with 3D Depth */}
-                    <div className="w-full min-w-0 lg:col-span-5 transform-style-3d transition-transform duration-300 group-hover:scale-[1.01]">
-                      <ProjectPreviewHUD project={project} />
+                    {/* Concise 2-line Summary */}
+                    <p className="mt-4 text-xs sm:text-sm leading-relaxed text-bone/75 line-clamp-2">
+                      {project.description}
+                    </p>
+
+                    {/* Compact Tech Stack Pills */}
+                    <div className="mt-4 flex flex-wrap gap-1.5 transform-style-3d">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="glass-pill rounded-lg px-2.5 py-1 font-mono text-xs font-medium text-bone/85 transition-all duration-150 hover:-translate-y-0.5 hover:border-marigold/60 hover:bg-white/15 hover:text-white select-none"
+                        >
+                          {t}
+                        </span>
+                      ))}
                     </div>
+                  </div>
+
+                  {/* Card Footer with "More Info ->" Button */}
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+                    <span className="font-mono text-xs text-bone/50">
+                      {project.features.length} key features
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => openModal(project, e)}
+                      aria-label={`More info about ${project.title}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-marigold/35 bg-marigold/10 px-4 py-2 text-xs font-semibold text-marigold transition-all duration-150 hover:bg-marigold/20 hover:border-marigold/60 active:scale-95 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+                    >
+                      <span>More Info</span>
+                      <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
+                    </button>
                   </div>
                 </GlassCard>
               </motion.div>
@@ -388,7 +358,7 @@ function ProjectsComponent() {
         )}
       </div>
 
-      {/* Smooth Perspective Project Deep Dive Modal */}
+      {/* Smooth Perspective Project Full Details Modal */}
       {selectedProject && typeof document !== "undefined" && createPortal(
         <div
           role="dialog"
@@ -405,24 +375,25 @@ function ProjectsComponent() {
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div className="min-w-0">
-                <span className="font-mono text-xs font-semibold uppercase text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
+                  <Sparkles size={11} />
                   {selectedProject.tag}
                 </span>
-                <h3 id="modal-project-title" className="font-display text-xl sm:text-2xl font-bold text-white break-words">
+                <h3 id="modal-project-title" className="mt-1 font-display text-xl sm:text-2xl font-bold text-white break-words">
                   {selectedProject.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
-                aria-label="Close specification dialog"
+                aria-label="Close project details dialog"
                 className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-bone/80 transition hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Modal Body */}
+            {/* Modal Body with Complete Project Information */}
             <div className="mt-6 space-y-6">
               <div>
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Overview</h4>
@@ -430,11 +401,15 @@ function ProjectsComponent() {
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Core Features</h4>
-                <ul className="mt-2 space-y-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
+                  Key Capabilities &amp; Architecture
+                </h4>
+                <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   {selectedProject.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs sm:text-sm text-bone/80">
-                      <span className="size-1.5 rounded-full bg-marigold mt-1.5 shrink-0" />
+                    <li key={f} className="flex items-start gap-2.5 text-xs sm:text-sm text-bone/85 leading-snug">
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
                       <span className="break-words">{f}</span>
                     </li>
                   ))}
@@ -456,13 +431,38 @@ function ProjectsComponent() {
             </div>
 
             {/* Modal Footer */}
-            <div className="mt-6 sm:mt-8 flex items-center justify-end border-t border-white/10 pt-4">
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedProject.github && (
+                  <a
+                    href={selectedProject.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                  >
+                    <Github size={14} />
+                    <span>Source Code</span>
+                  </a>
+                )}
+                {selectedProject.demo && (
+                  <a
+                    href={selectedProject.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                  >
+                    <ExternalLink size={14} />
+                    <span>Live Demo</span>
+                  </a>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={closeModal}
-                className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+                className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold ml-auto"
               >
-                Close Specification
+                Close
               </button>
             </div>
           </div>

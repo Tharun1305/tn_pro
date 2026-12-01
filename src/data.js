@@ -52,7 +52,7 @@ export const projects = [
     tech: ["ROS 2", "Python", "Computer vision", "GPS"],
   },
   {
-    title: "Biosphere Collar", tag: "Livestock monitoring", github: "", demo: "",
+    title: "BioSense Collar", tag: "Livestock monitoring", github: "", demo: "",
     description: "An AI-powered smart collar that tracks cattle health and activity using IoT sensors and real-time data analysis.",
     features: ["Location, activity and temperature monitoring", "Early detection of abnormal behaviour and health conditions", "Real-time alerts and tracking for livestock management"],
     tech: ["Python", "AI/ML", "IoT", "GPS", "Sensors"],
