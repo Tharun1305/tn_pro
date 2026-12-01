@@ -137,6 +137,7 @@ function ProjectsComponent() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const triggeringButtonRef = useRef(null);
   const modalRef = useRef(null);
+  const modalGlareRef = useRef(null);
   const { reducedMotion, viewport, itemVariants, cardVariants, getStaggerDelay } = useResponsiveMotion();
 
   const handleFilter = (filterKey) => {
@@ -213,6 +214,80 @@ function ProjectsComponent() {
     };
   }, [selectedProject]);
 
+  // Cursor-reactive sliding parallax & specular shimmer inside project modal
+  useEffect(() => {
+    const modal = modalRef.current;
+    const glare = modalGlareRef.current;
+    if (!selectedProject || !modal || reducedMotion) return;
+    if (window.matchMedia("(hover: none)").matches) return;
+
+    let rafId = null;
+    let nx = 0;
+    let ny = 0;
+    let px = 50;
+    let py = 50;
+
+    const layers = Array.from(modal.querySelectorAll("[data-slide-depth]"));
+
+    const updatePositions = () => {
+      rafId = null;
+      layers.forEach((el) => {
+        const depth = Number(el.dataset.slideDepth) || 8;
+        const tx = (nx * depth).toFixed(2);
+        const ty = (ny * (depth * 0.55)).toFixed(2);
+        if (el.dataset.slideTilt === "true") {
+          const rx = (-ny * 3.5).toFixed(2);
+          const ry = (nx * 3.5).toFixed(2);
+          el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
+        } else {
+          el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        }
+      });
+
+      if (glare) {
+        glare.style.opacity = "1";
+        glare.style.background = `radial-gradient(circle 360px at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(240, 166, 58, 0.14), rgba(52, 211, 153, 0.08) 45%, transparent 72%)`;
+      }
+    };
+
+    const onPointerMove = (e) => {
+      if (e.pointerType === "touch") return;
+      const rect = modal.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
+      nx = Math.max(-1, Math.min(1, (relX - rect.width / 2) / (rect.width / 2)));
+      ny = Math.max(-1, Math.min(1, (relY - rect.height / 2) / (rect.height / 2)));
+      px = (relX / rect.width) * 100;
+      py = (relY / rect.height) * 100;
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(updatePositions);
+      }
+    };
+
+    const onPointerLeave = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      layers.forEach((el) => {
+        el.style.transform = "translate3d(0px, 0px, 0px)";
+      });
+      if (glare) {
+        glare.style.opacity = "0";
+      }
+    };
+
+    modal.addEventListener("pointermove", onPointerMove, { passive: true });
+    modal.addEventListener("pointerleave", onPointerLeave, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      modal.removeEventListener("pointermove", onPointerMove);
+      modal.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [selectedProject, reducedMotion]);
+
   return (
     <Section
       id="projects"
@@ -247,9 +322,8 @@ function ProjectsComponent() {
               onTouchStart={() => setHoveredFilter(cat.id)}
               onTouchEnd={() => setTimeout(() => setHoveredFilter(null), 400)}
               aria-label={`Filter projects by ${cat.label}`}
-              className={`min-h-[44px] flex items-center justify-center rounded-full px-3.5 sm:px-4 py-2 text-xs font-medium transition-all duration-200 active:scale-95 ${
-                isActive ? "filter-btn-active" : "filter-btn-idle"
-              } ${isHovered ? "scale-[1.02]" : ""}`}
+              className={`min-h-[44px] flex items-center justify-center rounded-full px-3.5 sm:px-4 py-2 text-xs font-medium transition-all duration-200 active:scale-95 ${isActive ? "filter-btn-active" : "filter-btn-idle"
+                } ${isHovered ? "scale-[1.02]" : ""}`}
             >
               {cat.label}
             </button>
@@ -257,10 +331,11 @@ function ProjectsComponent() {
         })}
       </motion.div>
 
-      {/* Shimmer Skeleton or Compact Project Cards Grid (Matches Skills Grid Layout) */}
-      <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 w-full">
+      {/* Shimmer Skeleton or Balanced 2x2 Compact Project Cards Grid */}
+      <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 w-full">
         {isRefreshing ? (
           <>
+            <ProjectCardSkeleton />
             <ProjectCardSkeleton />
             <ProjectCardSkeleton />
             <ProjectCardSkeleton />
@@ -289,7 +364,7 @@ function ProjectsComponent() {
                 whileInView="visible"
                 viewport={viewport}
                 variants={cardVariants}
-                custom={{ delay: getStaggerDelay(idx, 3) }}
+                custom={{ delay: getStaggerDelay(idx, 2) }}
                 className="w-full"
               >
                 <GlassCard
@@ -345,7 +420,7 @@ function ProjectsComponent() {
                       type="button"
                       onClick={(e) => openModal(project, e)}
                       aria-label={`More info about ${project.title}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-marigold/35 bg-marigold/10 px-4 py-2 text-xs font-semibold text-marigold transition-all duration-150 hover:bg-marigold/20 hover:border-marigold/60 active:scale-95 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-marigold/35 bg-marigold/10 px-4 py-2.5 text-xs font-semibold text-marigold transition-all duration-150 hover:bg-marigold/20 hover:border-marigold/60 active:scale-95 min-h-[45px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
                     >
                       <span>More Info</span>
                       <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -369,101 +444,164 @@ function ProjectsComponent() {
         >
           <div
             ref={modalRef}
-            className="glass-panel-elevated relative max-h-[88vh] max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-2xl sm:rounded-3xl p-4 sm:p-8 animate-scale-in min-w-0"
+            className="glass-panel-elevated relative max-h-[90vh] max-h-[90dvh] w-full max-w-2xl overflow-hidden rounded-2xl sm:rounded-3xl animate-scale-in min-w-0"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
-                  <Sparkles size={11} />
-                  {selectedProject.tag}
-                </span>
-                <h3 id="modal-project-title" className="mt-1 font-display text-xl sm:text-2xl font-bold text-white break-words">
-                  {selectedProject.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                aria-label="Close project details dialog"
-                className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-bone/80 transition hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+            {/* Cursor-reactive sliding liquid light sweep */}
+            <div
+              ref={modalGlareRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
+            />
+
+            {/* Hidden-scrollbar inner scroll area so rounded frame stays clean */}
+            <div
+              key={selectedProject.title}
+              className="relative z-20 max-h-[90vh] max-h-[90dvh] overflow-y-auto overflow-x-hidden no-scrollbar overscroll-contain p-4 sm:p-7"
+            >
+              {/* Modal Header */}
+              <div
+                data-slide-depth="5"
+                className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5 transition-transform duration-200 ease-out will-change-transform"
               >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Modal Body with Complete Project Information */}
-            <div className="mt-6 space-y-6">
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Overview</h4>
-                <p className="mt-2 text-sm sm:text-base leading-relaxed text-bone/85">{selectedProject.description}</p>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
-                  Key Capabilities &amp; Architecture
-                </h4>
-                <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                  {selectedProject.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-xs sm:text-sm text-bone/85 leading-snug">
-                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5">
-                        <Check size={12} strokeWidth={3} />
-                      </span>
-                      <span className="break-words">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Technologies</h4>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {selectedProject.tech.map((t) => (
-                    <span key={t} className="rounded-lg border border-white/10 bg-white/5 px-2.5 sm:px-3 py-1 font-mono text-xs text-sage-bright">
-                      {t}
-                    </span>
-                  ))}
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-emerald-400">
+                    <Sparkles size={11} />
+                    {selectedProject.tag}
+                  </span>
+                  <h3 id="modal-project-title" className="mt-1 font-display text-xl sm:text-2xl font-bold text-white break-words">
+                    {selectedProject.title}
+                  </h3>
                 </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close project details dialog"
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-bone/80 transition hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold"
+                >
+                  <X size={18} />
+                </button>
               </div>
 
-              <ProjectPreviewHUD project={selectedProject} />
-            </div>
+              {/* Modal Body with Sequential Slide-In + Cursor-Reactive Parallax Layers */}
+              <div className="mt-4 space-y-4 sm:space-y-5">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.32, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div
+                    data-slide-depth="7"
+                    className="transition-transform duration-200 ease-out will-change-transform"
+                  >
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Overview</h4>
+                    <p className="mt-1.5 text-sm sm:text-base leading-relaxed text-bone/85">
+                      {selectedProject.description}
+                    </p>
+                  </div>
+                </motion.div>
 
-            {/* Modal Footer */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                {selectedProject.github && (
-                  <a
-                    href={selectedProject.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.34, delay: 0.09, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div
+                    data-slide-depth="10"
+                    className="transition-transform duration-200 ease-out will-change-transform"
                   >
-                    <Github size={14} />
-                    <span>Source Code</span>
-                  </a>
-                )}
-                {selectedProject.demo && (
-                  <a
-                    href={selectedProject.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">
+                      Key Capabilities &amp; Architecture
+                    </h4>
+                    <ul className="mt-2.5 grid gap-2 sm:gap-2.5 sm:grid-cols-2">
+                      {selectedProject.features.map((f) => (
+                        <li
+                          key={f}
+                          className="group/feat flex items-start gap-2.5 text-xs sm:text-sm text-bone/85 leading-snug transition-transform duration-200 hover:translate-x-1.5"
+                        >
+                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-marigold/15 text-marigold mt-0.5 transition-transform duration-200 group-hover/feat:scale-110">
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                          <span className="break-words">{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.36, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div
+                    data-slide-depth="8"
+                    className="transition-transform duration-200 ease-out will-change-transform"
                   >
-                    <ExternalLink size={14} />
-                    <span>Live Demo</span>
-                  </a>
-                )}
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-bone/50">Technologies</h4>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {selectedProject.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-lg border border-white/10 bg-white/5 px-2.5 sm:px-3 py-1 font-mono text-xs text-sage-bright transition-all duration-150 hover:-translate-y-0.5 hover:scale-105 hover:border-emerald-400/50"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.38, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div
+                    data-slide-depth="14"
+                    data-slide-tilt="true"
+                    className="transition-transform duration-200 ease-out will-change-transform"
+                  >
+                    <ProjectPreviewHUD project={selectedProject} />
+                  </div>
+                </motion.div>
               </div>
 
-              <button
-                type="button"
-                onClick={closeModal}
-                className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold ml-auto"
-              >
-                Close
-              </button>
+              {/* Modal Footer */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {selectedProject.github && (
+                    <a
+                      href={selectedProject.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-btn-secondary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                    >
+                      <Github size={14} />
+                      <span>Source Code</span>
+                    </a>
+                  )}
+                  {selectedProject.demo && (
+                    <a
+                      href={selectedProject.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-btn-primary inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-4 py-2 text-xs font-semibold transition-transform duration-150 active:scale-95"
+                    >
+                      <ExternalLink size={14} />
+                      <span>Live Demo</span>
+                    </a>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="glass-btn-secondary w-full sm:w-auto justify-center rounded-full px-5 py-2.5 text-xs font-semibold min-h-[44px] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold ml-auto"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>,

@@ -202,6 +202,18 @@ section[id] {
   background: rgba(240, 166, 58, 0.4);
 }
 
+/* Hide scrollbars cleanly while keeping scrollability where needed */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* High-Performance Paint Containment & Content Visibility */
 
 .section-contain {
